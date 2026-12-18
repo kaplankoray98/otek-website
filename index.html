@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="ice-blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTEK — Fırat Üniversitesi Otomotiv ve Teknoloji Topluluğu</title>
+  <meta name="description" content="Fırat Üniversitesi Otomotiv ve Teknoloji Topluluğu (OTEK) resmi web sitesi. Hareketli makina elemanları laboratuvarı, mühendislik projeleri ve otomotiv teknolojileri." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Arka plan teknik ızgara ve hareketli parçacık katmanı -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="blueprint-overlay" aria-hidden="true"></div>
+
+  <!-- Üst Kaydırma İlerleme & RPM Çizgisi -->
+  <div class="rpm-scroll-bar" aria-hidden="true">
+    <div class="rpm-scroll-fill" id="scrollProgress"></div>
+  </div>
+
+  <!-- NAVİGASYON -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#hero" class="brand" aria-label="OTEK Ana Sayfa">
+        <div class="brand-logo">
+          <svg viewBox="0 0 64 64" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="otekIce" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--accent-bright)" />
+                <stop offset="100%" stop-color="var(--accent)" />
+              </linearGradient>
+              <linearGradient id="otekBordo" x1="0" y1="64" x2="64" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="var(--bordo)" />
+                <stop offset="100%" stop-color="var(--bordo-bright)" />
+              </linearGradient>
+            </defs>
+            <g class="logo-gear-spin">
+              <path d="M32 4L36.5 10.2L44 8.2L45.4 15.8L52.8 17.6L50.4 25L56 30L50.4 35L52.8 42.4L45.4 44.2L44 51.8L36.5 49.8L32 56L27.5 49.8L20 51.8L18.6 44.2L11.2 42.4L13.6 35L8 30L13.6 25L11.2 17.6L18.6 15.8L20 8.2L27.5 10.2L32 4Z" stroke="url(#otekIce)" stroke-width="2.2" fill="rgba(5,10,18,0.85)" />
+            </g>
+            <circle cx="32" cy="30" r="16" stroke="url(#otekBordo)" stroke-width="2.6" />
+            <circle cx="32" cy="30" r="10.5" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.85" />
+            <path d="M23 33C25.5 25.5 31 22.5 40 24.5C37.5 27 35 28.5 31.5 29.5L40.5 35.5C36 37 28 37.5 23 33Z" fill="url(#otekIce)" />
+            <circle cx="32" cy="30" r="3" fill="var(--bordo-bright)" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">OTEK</span>
+          <span class="brand-sub">FIRAT ÜNİVERSİTESİ</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Ana menü">
+        <a href="#hero" class="nav-link active">Ana Sayfa</a>
+        <a href="#makina-elemanlari" class="nav-link">Makina Elemanları</a>
+        <a href="#ekip-uyeleri" class="nav-link">Ekip</a>
+        <a href="#projeler" class="nav-link">Projeler</a>
+        <a href="#temalar" class="nav-link">Temalar</a>
+        <a href="#etkinlikler" class="nav-link">Etkinlikler</a>
+        <a href="#katil" class="nav-link">İletişim</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="theme-pills" role="group" aria-label="Tema seçici">
+          <button type="button" class="theme-dot active" data-set-theme="ice-blue" title="Buz Mavisi (Ana Tema)" aria-label="Buz Mavisi teması">
+            <span class="dot-ice"></span>
+          </button>
+          <button type="button" class="theme-dot" data-set-theme="firat-bordo" title="Fırat Bordo Yarış" aria-label="Fırat Bordo teması">
+            <span class="dot-bordo"></span>
+          </button>
+          <button type="button" class="theme-dot" data-set-theme="carbon-tech" title="Karbon Teknik Şematik" aria-label="Karbon Teknik teması">
+            <span class="dot-carbon"></span>
+          </button>
+        </div>
+        <button type="button" class="admin-nav-btn" id="adminTriggerBtn" aria-label="Admin girişi">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span id="adminTriggerText">Admin</span>
+        </button>
+        <a href="#katil" class="btn btn-primary btn-sm nav-cta">Topluluğa Katıl</a>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Menüyü aç" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO BÖLÜMÜ -->
+    <section class="hero" id="hero">
+      <div class="hero-glow hero-glow-ice" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-bordo" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-content reveal">
+          <div class="eyebrow-row">
+            <span class="firat-badge">
+              <span class="firat-crest" aria-hidden="true">
+                <svg viewBox="0 0 28 32" width="16" height="18" fill="none">
+                  <path d="M14 2L25 6.5V16C25 23.2 20.1 27.6 14 30C7.9 27.6 3 23.2 3 16V6.5L14 2Z" fill="var(--bordo)" stroke="var(--accent-bright)" stroke-width="1.4" />
+                  <path d="M10 10H19M10 10V22M10 15.5H16.5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              FIRAT ÜNİVERSİTESİ
+            </span>
+            <span class="status-pill"><span class="pulse-dot"></span> AKTİF ATÖLYE • 2026</span>
+          </div>
+
+          <h1 class="hero-title">
+            Otomotiv ve<br />
+            <span class="text-gradient">Teknoloji</span> Topluluğu
+            <span class="hero-code-tag">OTEK</span>
+          </h1>
+
+          <p class="hero-desc">
+            Fırat Üniversitesi bünyesinde <strong>buz mavisi</strong> hassasiyet, <strong>karbon siyahı</strong> mühendislik disiplini ve <strong>Fırat bordosu</strong> ruhuyla; içten yanmalı motorlardan elektrikli aktarma organlarına, dişli çarklardan süspansiyon sistemlerine kadar geleceğin otomotiv teknolojilerini tasarlıyoruz.
+          </p>
+
+          <div class="hero-cta-group">
+            <a href="#makina-elemanlari" class="btn btn-primary btn-lg">
+              <span>Makina Elemanlarını İncele</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#projeler" class="btn btn-outline btn-lg">Projelerimiz</a>
+          </div>
+
+          <!-- Canlı Telemetri HUD -->
+          <div class="telemetry-strip">
+            <div class="telemetry-item">
+              <span class="telemetry-label">DEVİR SAYISI</span>
+              <span class="telemetry-value"><span id="heroRpm">3600</span> <small>d/dk</small></span>
+            </div>
+            <div class="telemetry-divider"></div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">DIŞLİ ORANI</span>
+              <span class="telemetry-value" id="heroGearRatio">1 : 1.50</span>
+            </div>
+            <div class="telemetry-divider"></div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">MOTOR ÇEVRİMİ</span>
+              <span class="telemetry-value telemetry-accent" id="heroStroke">İŞ</span>
+            </div>
+            <div class="telemetry-divider"></div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">AKTİF TEMA</span>
+              <span class="telemetry-value" id="heroThemeName">Buz Mavisi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Taraf: Canlı Hareketli Mekanik Vitrin -->
+        <div class="hero-visual reveal reveal-delay-1">
+          <div class="hud-frame">
+            <div class="hud-corner hud-tl"></div>
+            <div class="hud-corner hud-tr"></div>
+            <div class="hud-corner hud-bl"></div>
+            <div class="hud-corner hud-br"></div>
+
+            <div class="hud-header">
+              <div class="hud-dots">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="hud-title">OTEK_LIVE_POWERTRAIN.SIM</span>
+              <span class="hud-live-badge">CANLI</span>
+            </div>
+
+            <div class="hero-canvas-wrap">
+              <canvas id="heroMechCanvas" width="560" height="440" aria-label="Canlı dişli çark ve krank-biyel animasyonu"></canvas>
+              <div class="hud-floating-tag tag-top-left">
+                <span class="dot-tag"></span> Dişli Çark Treni (z₁=14, z₂=21)
+              </div>
+              <div class="hud-floating-tag tag-bottom-right">
+                <span class="dot-tag dot-tag-bordo"></span> Krank-Biyel & Piston Kinematiği
+              </div>
+            </div>
+
+            <div class="hud-footer">
+              <div class="hud-rpm-gauge">
+                <div class="hud-rpm-label">
+                  <span>TAKO / SİMÜLASYON HIZI</span>
+                  <span id="heroSpeedPct">60%</span>
+                </div>
+                <div class="hud-rpm-track">
+                  <div class="hud-rpm-bar" id="heroRpmBar"></div>
+                </div>
+              </div>
+              <button type="button" class="hud-toggle-btn" id="heroPauseBtn" aria-label="Hero animasyonunu durdur veya başlat">
+                <svg id="heroPauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAREKETLİ TEKNİK ŞERİT (TICKER) -->
+    <div class="ticker-bar" aria-hidden="true">
+      <div class="ticker-track">
+        <span>DİŞLİ ÇARK SİSTEMLERİ</span><i class="sep">◆</i>
+        <span>KRANK-BİYEL &amp; PİSTON</span><i class="sep">◆</i>
+        <span>BİLYALI RULMAN</span><i class="sep">◆</i>
+        <span>KAM MİLİ &amp; SUPAP</span><i class="sep">◆</i>
+        <span>DİSK FREN &amp; KALİPER</span><i class="sep">◆</i>
+        <span>HELEZON YAY &amp; AMORTİSÖR</span><i class="sep">◆</i>
+        <span>FIRAT ÜNİVERSİTESİ OTEK</span><i class="sep">◆</i>
+        <span>ELEKTRİKLİ &amp; OTONOM ARAÇ</span><i class="sep">◆</i>
+        <span>CAD / CAE / FEA ANALİZ</span><i class="sep">◆</i>
+        <!-- Döngü tekrarı -->
+        <span>DİŞLİ ÇARK SİSTEMLERİ</span><i class="sep">◆</i>
+        <span>KRANK-BİYEL &amp; PİSTON</span><i class="sep">◆</i>
+        <span>BİLYALI RULMAN</span><i class="sep">◆</i>
+        <span>KAM MİLİ &amp; SUPAP</span><i class="sep">◆</i>
+        <span>DİSK FREN &amp; KALİPER</span><i class="sep">◆</i>
+        <span>HELEZON YAY &amp; AMORTİSÖR</span><i class="sep">◆</i>
+        <span>FIRAT ÜNİVERSİTESİ OTEK</span><i class="sep">◆</i>
+        <span>ELEKTRİKLİ &amp; OTONOM ARAÇ</span><i class="sep">◆</i>
+        <span>CAD / CAE / FEA ANALİZ</span><i class="sep">◆</i>
+      </div>
+    </div>
+
+    <!-- İNTERAKTİF MAKİNA ELEMANLARI LABORATUVARI -->
+    <section class="section" id="makina-elemanlari">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">İNTERAKTİF MÜHENDİSLİK LABORATUVARI</span>
+          <h2 class="section-title">Makina Elemanları <span class="text-gradient">Canlı Simülatörü</span></h2>
+          <p class="section-desc">
+            Bir otomobili oluşturan temel makina elemanlarını gerçek zamanlı kinematik animasyonlarla inceleyin. Hızı değiştirin, teknik kesit (X-Ray) modunu açın ve parçaların üzerindeki etiketleri takip edin.
+          </p>
+        </div>
+
+        <!-- Seçici Sekmeler -->
+        <div class="mech-tabs reveal" role="tablist" aria-label="Makina elemanları">
+          <button type="button" class="mech-tab active" role="tab" aria-selected="true" data-mech="gears">
+            <span class="tab-num">01</span>
+            <span>Dişli Çarklar</span>
+          </button>
+          <button type="button" class="mech-tab" role="tab" aria-selected="false" data-mech="piston">
+            <span class="tab-num">02</span>
+            <span>Krank-Biyel &amp; Piston</span>
+          </button>
+          <button type="button" class="mech-tab" role="tab" aria-selected="false" data-mech="bearing">
+            <span class="tab-num">03</span>
+            <span>Bilyalı Rulman</span>
+          </button>
+          <button type="button" class="mech-tab" role="tab" aria-selected="false" data-mech="cam">
+            <span class="tab-num">04</span>
+            <span>Kam Mili &amp; Supap</span>
+          </button>
+          <button type="button" class="mech-tab" role="tab" aria-selected="false" data-mech="brake">
+            <span class="tab-num">05</span>
+            <span>Disk Fren &amp; Kaliper</span>
+          </button>
+          <button type="button" class="mech-tab" role="tab" aria-selected="false" data-mech="suspension">
+            <span class="tab-num">06</span>
+            <span>Yay &amp; Amortisör</span>
+          </button>
+        </div>
+
+        <!-- Ana Simülatör Paneli -->
+        <div class="mech-lab-grid reveal">
+          <div class="mech-stage-card">
+            <div class="stage-topbar">
+              <div class="stage-title-wrap">
+                <span class="stage-code" id="mechCode">ME-01</span>
+                <h3 id="mechStageTitle">Düz &amp; Helisel Dişli Çark Treni</h3>
+              </div>
+              <div class="stage-badges">
+                <span class="mini-badge" id="mechLiveMetric">i = 1.50</span>
+                <span class="mini-badge mini-badge-bordo" id="mechAngleReadout">0°</span>
+              </div>
+            </div>
+
+            <div class="mech-canvas-container" id="mechCanvasContainer">
+              <canvas id="mechCanvas" width="760" height="460" aria-label="İnteraktif makina elemanı simülasyonu"></canvas>
+              <div class="stage-coords" aria-hidden="true">X: <span id="coordX">000</span> &nbsp;|&nbsp; Y: <span id="coordY">000</span> &nbsp;|&nbsp; ÖLÇEK 1:1</div>
+            </div>
+
+            <!-- Kontrol Çubuğu -->
+            <div class="mech-controls">
+              <div class="control-group speed-group">
+                <label for="rpmSlider">
+                  <span id="sliderLabel">Tahrik Hızı</span>
+                  <strong id="rpmSliderValue">60%</strong>
+                </label>
+                <input type="range" id="rpmSlider" min="5" max="150" value="60" />
+              </div>
+
+              <div class="control-buttons">
+                <button type="button" class="ctrl-btn active" id="playPauseBtn" title="Oynat / Duraklat">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" id="playPauseSvg"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                  <span id="playPauseText">Duraklat</span>
+                </button>
+                <button type="button" class="ctrl-btn" id="xrayBtn" title="Teknik Şematik / X-Ray Görünüm">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                  <span>Kesit / Şematik</span>
+                </button>
+                <button type="button" class="ctrl-btn active" id="labelsBtn" title="Parça Etiketleri">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+                  <span>Etiketler</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sağ Teknik Bilgi Kartı -->
+          <aside class="mech-info-card">
+            <div class="info-header">
+              <span class="info-tag" id="mechCategory">GÜÇ AKTARMA ELEMANI</span>
+              <h3 id="mechTitle">Dişli Çarklar</h3>
+              <p id="mechDesc">Dönme hareketini ve torku belirli bir çevrim oranı ile millere aktaran temel makina elemanlarıdır.</p>
+            </div>
+
+            <div class="formula-box">
+              <span class="formula-label">TEMEL MÜHENDİSLİK BAĞINTISI</span>
+              <code id="mechFormula">i = z₂ / z₁ = n₁ / n₂ = M₂ / M₁</code>
+            </div>
+
+            <div class="specs-list" id="mechSpecs">
+              <!-- JS ile doldurulur -->
+            </div>
+
+            <div class="parts-highlight">
+              <span class="parts-title">VURGULANAN ALT ELEMANLAR</span>
+              <div class="parts-chips" id="mechParts">
+                <!-- JS ile doldurulur -->
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 6'lı Makina Elemanları Hızlı Bakış Izgarası -->
+        <div class="elements-overview-grid reveal">
+          <button type="button" class="element-mini-card active" data-mech-jump="gears">
+            <div class="mini-icon spin-slow">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="12" stroke="var(--accent)" stroke-width="2.5"/>
+                <circle cx="24" cy="24" r="5" stroke="var(--bordo-bright)" stroke-width="2.2"/>
+                <path d="M24 5V10M24 38V43M5 24H10M38 24H43M10.6 10.6L14.2 14.2M33.8 33.8L37.4 37.4M37.4 10.6L33.8 14.2M14.2 33.8L10.6 37.4" stroke="var(--accent-bright)" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Dişli Çarklar</h4>
+              <p>Tork &amp; devir oranı dönüşümü</p>
+            </div>
+          </button>
+
+          <button type="button" class="element-mini-card" data-mech-jump="piston">
+            <div class="mini-icon bounce-soft">
+              <svg viewBox="0 0 48 48" fill="none">
+                <rect x="14" y="10" width="20" height="14" rx="2" stroke="var(--accent)" stroke-width="2.4"/>
+                <line x1="16" y1="14" x2="32" y2="14" stroke="var(--bordo-bright)" stroke-width="1.8"/>
+                <line x1="16" y1="18" x2="32" y2="18" stroke="var(--accent-bright)" stroke-width="1.4"/>
+                <line x1="24" y1="24" x2="24" y2="38" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="24" cy="38" r="4" stroke="var(--bordo-bright)" stroke-width="2.2"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Krank-Biyel</h4>
+              <p>Doğrusal ↔ dairesel hareket</p>
+            </div>
+          </button>
+
+          <button type="button" class="element-mini-card" data-mech-jump="bearing">
+            <div class="mini-icon spin-slow">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="17" stroke="var(--accent)" stroke-width="2.5"/>
+                <circle cx="24" cy="24" r="8" stroke="var(--bordo-bright)" stroke-width="2.4"/>
+                <circle cx="24" cy="11.5" r="2.6" fill="var(--accent-bright)"/>
+                <circle cx="24" cy="36.5" r="2.6" fill="var(--accent-bright)"/>
+                <circle cx="11.5" cy="24" r="2.6" fill="var(--accent-bright)"/>
+                <circle cx="36.5" cy="24" r="2.6" fill="var(--accent-bright)"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Bilyalı Rulman</h4>
+              <p>Düşük sürtünmeli yataklama</p>
+            </div>
+          </button>
+
+          <button type="button" class="element-mini-card" data-mech-jump="cam">
+            <div class="mini-icon pulse-mech">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M24 8C30 8 34 15 34 21C34 27 29.5 31 24 31C18.5 31 14 27 14 21C14 15 18 8 24 8Z" stroke="var(--accent)" stroke-width="2.4"/>
+                <circle cx="24" cy="22" r="3" fill="var(--bordo-bright)"/>
+                <path d="M24 31V41M16 41H32" stroke="var(--accent-bright)" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Kam &amp; Supap</h4>
+              <p>Hassas zamanlama kontrolü</p>
+            </div>
+          </button>
+
+          <button type="button" class="element-mini-card" data-mech-jump="brake">
+            <div class="mini-icon spin-slow">
+              <svg viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="16" stroke="var(--accent)" stroke-width="2.4"/>
+                <circle cx="24" cy="24" r="6" stroke="var(--accent-bright)" stroke-width="2"/>
+                <path d="M31 8C39 11 43 18 42 27L35 26C35.5 20.5 33 16 28 13.5L31 8Z" fill="var(--bordo)" stroke="var(--bordo-bright)" stroke-width="1.6"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Disk Fren</h4>
+              <p>Kinetik → termal enerji sönümü</p>
+            </div>
+          </button>
+
+          <button type="button" class="element-mini-card" data-mech-jump="suspension">
+            <div class="mini-icon bounce-soft">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M16 10H32M16 38H32" stroke="var(--bordo-bright)" stroke-width="2.8" stroke-linecap="round"/>
+                <path d="M18 14L30 18L18 22L30 26L18 30L30 34" stroke="var(--accent-bright)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+                <line x1="24" y1="10" x2="24" y2="38" stroke="var(--accent)" stroke-width="2" opacity="0.7"/>
+              </svg>
+            </div>
+            <div>
+              <h4>Yay &amp; Amortisör</h4>
+              <p>Yol tutuş &amp; titreşim sönümleme</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- İSTATİSTİK & VİZYON ŞERİDİ -->
+    <section class="section stats-section">
+      <div class="container">
+        <div class="stats-grid reveal" id="statsGrid">
+          <div class="stat-card">
+            <span class="stat-num" id="statVal0" data-target="420" data-suffix="+">0</span>
+            <span class="stat-label" id="statLabel0">Aktif Mühendis Adayı Üye</span>
+            <div class="stat-bar"><span style="width:88%"></span></div>
+          </div>
+          <div class="stat-card stat-card-bordo">
+            <span class="stat-num" id="statVal1" data-target="18" data-suffix="">0</span>
+            <span class="stat-label" id="statLabel1">Ar-Ge ve Prototip Projesi</span>
+            <div class="stat-bar"><span style="width:74%"></span></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-num" id="statVal2" data-target="6" data-suffix="">0</span>
+            <span class="stat-label" id="statLabel2">Aktif Yarışma Takımı</span>
+            <div class="stat-bar"><span style="width:65%"></span></div>
+          </div>
+          <div class="stat-card stat-card-bordo">
+            <span class="stat-num" id="statVal3" data-target="35" data-suffix="+">0</span>
+            <span class="stat-label" id="statLabel3">Yıllık Atölye &amp; Teknik Seminer</span>
+            <div class="stat-bar"><span style="width:92%"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKİP ÜYELERİMİZ BÖLÜMÜ (Admin Panelinden Yönetilir & Fotoğraf Yüklenir) -->
+    <section class="section members-top-section" id="ekip-uyeleri">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">KADRO &amp; YÖNETİM</span>
+          <h2 class="section-title">Ekip <span class="text-gradient">Üyelerimiz</span></h2>
+          <p class="section-desc">
+            Fırat Üniversitesi Otomotiv ve Teknoloji Topluluğu bünyesinde görev alan mühendis adaylarımız ve takım liderlerimiz.
+          </p>
+        </div>
+
+        <div class="members-toolbar reveal">
+          <button type="button" class="btn btn-outline btn-sm" id="membersAdminBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Üye &amp; Fotoğraf Düzenle (Admin)</span>
+          </button>
+        </div>
+
+        <div class="members-grid" id="membersGrid"></div>
+
+        <div class="projects-empty members-empty reveal" id="membersEmpty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <h3>Henüz ekip üyesi eklenmedi</h3>
+          <p>Yönetici panelindeki <strong>Ekip Üyeleri</strong> sekmesinden üyelerin fotoğraflarını, görevlerini ve birim bilgilerini ekleyip dilediğiniz zaman düzenleyebilirsiniz.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJELER BÖLÜMÜ -->
+    <section class="section" id="projeler">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">AR-GE VE ATÖLYE ÇALIŞMALARI</span>
+          <h2 class="section-title">Öne Çıkan <span class="text-gradient">OTEK Projeleri</span></h2>
+          <p class="section-desc">
+            Fırat Üniversitesi laboratuvar ve atölyelerinde tasarlanıp üretilen otomotiv sistemleri, elektrikli araç prototipleri ve makina elemanları test düzenekleri.
+          </p>
+        </div>
+
+        <div class="filter-bar reveal" role="group" aria-label="Proje kategorileri">
+          <button type="button" class="filter-btn active" data-filter="all">Tümü</button>
+          <button type="button" class="filter-btn" data-filter="ev">Elektrikli Araç</button>
+          <button type="button" class="filter-btn" data-filter="powertrain">Güç Aktarma</button>
+          <button type="button" class="filter-btn" data-filter="chassis">Şasi &amp; Fren</button>
+          <button type="button" class="filter-btn" data-filter="autonomous">Otonom &amp; Yazılım</button>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+
+        <div class="projects-empty reveal" id="projectsEmpty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <h3>Henüz proje veya dosya yüklenmedi</h3>
+          <p>
+            Projeler alanı yönetici panelinden yeni proje kartları, görseller ve teknik dosyalar (PDF, CAD, ZIP vb.) yüklemeniz için hazırlandı.
+          </p>
+          <button type="button" class="btn btn-outline" id="emptyAdminBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="emptyAdminBtnText">Admin Girişi Yap</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HAREKETLİ TEMALAR VİTRİNİ -->
+    <section class="section theme-showcase-section" id="temalar">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-kicker">DİNAMİK GÖRSEL KİMLİK</span>
+          <h2 class="section-title">Hareketli <span class="text-gradient">Kulüp Temaları</span></h2>
+          <p class="section-desc">
+            OTEK kimliğini oluşturan <strong>buz mavisi</strong>, <strong>siyah</strong> ve <strong>Fırat Üniversitesi bordosu</strong> paletiyle tüm siteyi ve makina animasyonlarını tek tıkla canlı olarak değiştirin.
+          </p>
+        </div>
+
+        <div class="theme-cards reveal">
+          <button type="button" class="theme-card active" data-set-theme="ice-blue">
+            <div class="theme-swatches">
+              <span style="background:#38bdf8"></span>
+              <span style="background:#05080f"></span>
+              <span style="background:#8b1e3f"></span>
+            </div>
+            <h4>Buz Mavisi (Ana Tema)</h4>
+            <p>Yüksek kontrastlı buz mavisi vurgu, derin karbon siyahı zemin ve Fırat bordosu mühendislik detayları.</p>
+            <span class="theme-active-label">Aktif Tema</span>
+          </button>
+
+          <button type="button" class="theme-card" data-set-theme="firat-bordo">
+            <div class="theme-swatches">
+              <span style="background:#b02048"></span>
+              <span style="background:#090507"></span>
+              <span style="background:#7dd3fc"></span>
+            </div>
+            <h4>Fırat Bordo Yarış</h4>
+            <p>Fırat Üniversitesi logosunun güçlü bordo karakteri ön planda; buz mavisi telemetri çizgileriyle tamamlanır.</p>
+            <span class="theme-active-label">Uygula</span>
+          </button>
+
+          <button type="button" class="theme-card" data-set-theme="carbon-tech">
+            <div class="theme-swatches">
+              <span style="background:#67e8f9"></span>
+              <span style="background:#070c11"></span>
+              <span style="background:#9f1d3f"></span>
+            </div>
+            <h4>Karbon Teknik Şematik</h4>
+            <p>CAD/Blueprint atmosferi, güçlendirilmiş teknik ızgara ve parlak buz-camgöbeği kontur animasyonları.</p>
+            <span class="theme-active-label">Uygula</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKİPLER & ETKİNLİKLER -->
+    <section class="section" id="ekipler">
+      <div class="container">
+        <div class="two-col-layout">
+          <!-- Ekipler -->
+          <div class="reveal">
+            <span class="section-kicker">ORGANİZASYON</span>
+            <h2 class="section-title">Teknik <span class="text-gradient">Birimlerimiz</span></h2>
+            <p class="section-desc" style="margin-bottom:1.75rem;">
+              Her üye ilgi duyduğu mühendislik alanında gerçek bir alt sistemin sorumluluğunu alır.
+            </p>
+
+            <div class="teams-list" id="teamsList"></div>
+          </div>
+
+          <!-- Etkinlikler -->
+          <div class="reveal reveal-delay-1" id="etkinlikler">
+            <span class="section-kicker">TAKVİM</span>
+            <h2 class="section-title">Yaklaşan <span class="text-gradient">Etkinlikler</span></h2>
+            <p class="section-desc" style="margin-bottom:1.75rem;">
+              Fırat Üniversitesi yerleşkesinde uygulamalı atölyeler ve sektör buluşmaları.
+            </p>
+
+            <div class="events-timeline" id="eventsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÜYELİK & İLETİŞİM -->
+    <section class="section join-section" id="katil">
+      <div class="container">
+        <div class="join-card reveal">
+          <div class="join-info">
+            <span class="section-kicker">ARAMIZA KATIL</span>
+            <h2>Mühendislik Tutkunu <span class="text-gradient">OTEK'le</span> Hızlandır</h2>
+            <p>
+              Fırat Üniversitesi öğrencisiysen; otomotiv, makina elemanları, tasarım, elektrikli araç veya yazılım alanlarında kendini geliştirmek için başvuru formunu doldur.
+            </p>
+
+            <div class="contact-details">
+              <div class="contact-row">
+                <span class="contact-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div>
+                  <strong>Adres</strong>
+                  <span>Fırat Üniversitesi Mühendislik / Teknoloji Kampüsü, Elazığ</span>
+                </div>
+              </div>
+              <div class="contact-row">
+                <span class="contact-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+                <div>
+                  <strong>E-Posta</strong>
+                  <span>iletisim@otek-firat.edu.tr</span>
+                </div>
+              </div>
+              <div class="contact-row">
+                <span class="contact-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </span>
+                <div>
+                  <strong>Topluluk Kimliği</strong>
+                  <span>Otomotiv ve Teknoloji Topluluğu (OTEK)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form class="join-form" id="joinForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="fullName">Ad Soyad</label>
+                <input type="text" id="fullName" required placeholder="Örn: Ahmet Yılmaz" />
+              </div>
+              <div class="field">
+                <label for="email">Üniversite E-Postası</label>
+                <input type="email" id="email" required placeholder="adsoyad@firat.edu.tr" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="department">Bölüm</label>
+                <select id="department" required>
+                  <option value="">Seçiniz...</option>
+                  <option>Otomotiv Mühendisliği</option>
+                  <option>Makine Mühendisliği</option>
+                  <option>Mekatronik Mühendisliği</option>
+                  <option>Elektrik-Elektronik Mühendisliği</option>
+                  <option>Yazılım / Bilgisayar Mühendisliği</option>
+                  <option>Diğer Bölümler</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="unit">İlgi Duyulan Birim</label>
+                <select id="unit" required>
+                  <option value="">Seçiniz...</option>
+                  <option>Güç Aktarma &amp; Motor</option>
+                  <option>Şasi, Süspansiyon &amp; Fren</option>
+                  <option>Elektronik &amp; Otonom</option>
+                  <option>Aerodinamik &amp; Kompozit</option>
+                  <option>Organizasyon &amp; Medya</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="note">Kısa Not (Opsiyonel)</label>
+              <textarea id="note" rows="3" placeholder="İlgilendiğin makina elemanları, CAD tecrüben veya katılmak istediğin proje..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">
+              Başvuruyu Gönder
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+            <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong class="brand-title">OTEK</strong>
+        <span>Fırat Üniversitesi Otomotiv ve Teknoloji Topluluğu • Elazığ</span>
+      </div>
+      <div class="footer-links">
+        <a href="#makina-elemanlari">Makina Elemanları</a>
+        <a href="#projeler">Projeler</a>
+        <a href="#temalar">Temalar</a>
+        <a href="#katil">Katıl</a>
+        <button type="button" class="footer-admin-link" id="footerAdminBtn">Admin Girişi</button>
+      </div>
+      <div class="footer-copy">© <span id="yearNow">2026</span> OTEK — Tüm hakları saklıdır.</div>
+    </div>
+  </footer>
+
+  <!-- PROJE DETAY MODALI -->
+  <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Kapat">×</button>
+      <div class="modal-cover-wrap" id="modalCoverWrap" hidden>
+        <img id="modalCoverImg" alt="Proje kapak görseli" />
+      </div>
+      <span class="mini-badge mini-badge-bordo" id="modalCategory">Kategori</span>
+      <h3 id="modalTitle">Proje Başlığı</h3>
+      <p id="modalDesc">Açıklama</p>
+      <div class="modal-specs" id="modalSpecs"></div>
+      <div class="modal-elements" id="modalElementsWrap">
+        <strong>Kullanılan Başlıca Makina Elemanları:</strong>
+        <div class="parts-chips" id="modalParts"></div>
+      </div>
+      <div class="modal-files-wrap" id="modalFilesWrap" hidden>
+        <strong>Ekli Dosyalar:</strong>
+        <div class="modal-files-list" id="modalFiles"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN GİRİŞ MODALI -->
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle" hidden>
+    <div class="modal-card admin-login-card">
+      <button type="button" class="modal-close" id="adminLoginClose" aria-label="Kapat">×</button>
+      <span class="mini-badge mini-badge-bordo">YÖNETİCİ ERİŞİMİ</span>
+      <h3 id="adminLoginTitle">Admin Girişi</h3>
+      <p>Projeler bölümüne yeni içerik ve dosya eklemek için yönetici hesabıyla giriş yapın.</p>
+
+      <form id="adminLoginForm" class="admin-form" novalidate>
+        <div class="field">
+          <label for="adminUser">Kullanıcı Adı</label>
+          <input type="text" id="adminUser" autocomplete="username" placeholder="otek_admin" required />
+        </div>
+        <div class="field">
+          <label for="adminPass">Şifre</label>
+          <input type="password" id="adminPass" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block">Giriş Yap</button>
+        <div class="form-feedback" id="adminLoginFeedback" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="admin-demo-hint">
+        <strong>Yerel Demo Giriş:</strong> <code>otek_admin</code> / <code>otek2026</code>
+        <small>Bu sürüm tarayıcı içi depolama (IndexedDB) kullanır. Herkese açık yayına almadan önce gerçek sunucu kimlik doğrulaması eklenmelidir.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN YÖNETİM PANELİ MODALI -->
+  <div class="modal-backdrop" id="adminPanelModal" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle" hidden>
+    <div class="modal-card admin-panel-card">
+      <button type="button" class="modal-close" id="adminPanelClose" aria-label="Kapat">×</button>
+      <div class="admin-panel-header">
+        <div>
+          <span class="mini-badge">YÖNETİM PANELİ</span>
+          <h3 id="adminPanelTitle">OTEK İçerik &amp; Dosya Yönetimi</h3>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">Çıkış Yap</button>
+      </div>
+
+      <!-- Panel Sekmeleri -->
+      <div class="admin-tabs" role="tablist" aria-label="Yönetim bölümleri">
+        <button type="button" class="admin-tab active" data-admin-tab="projects">Projeler</button>
+        <button type="button" class="admin-tab" data-admin-tab="members">Ekip Üyeleri</button>
+        <button type="button" class="admin-tab" data-admin-tab="units">Teknik Birimler</button>
+        <button type="button" class="admin-tab" data-admin-tab="events">Etkinlikler</button>
+        <button type="button" class="admin-tab" data-admin-tab="meta">Sayılar &amp; Başvurular</button>
+      </div>
+
+      <!-- SEKME 1: PROJELER -->
+      <div class="admin-tab-pane active" data-admin-pane="projects">
+        <div class="admin-panel-grid">
+          <form id="adminProjectForm" class="admin-form" novalidate>
+            <h4 class="admin-sub-title">Yeni Proje Ekle</h4>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="projTitleInput">Proje Başlığı *</label>
+                <input type="text" id="projTitleInput" required placeholder="Örn: Fırat EV-02 Şasi Tasarımı" />
+              </div>
+              <div class="field">
+                <label for="projCatInput">Kategori *</label>
+                <select id="projCatInput" required>
+                  <option value="ev">Elektrikli Araç</option>
+                  <option value="powertrain">Güç Aktarma</option>
+                  <option value="chassis">Şasi &amp; Fren</option>
+                  <option value="autonomous">Otonom &amp; Yazılım</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="projDescInput">Açıklama *</label>
+              <textarea id="projDescInput" rows="2" required placeholder="Projenin amacı, kullanılan yöntem ve hedefleri..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="projSpec1Key">Özellik 1 Adı</label>
+                <input type="text" id="projSpec1Key" placeholder="Örn: Güç" />
+              </div>
+              <div class="field">
+                <label for="projSpec1Val">Özellik 1 Değeri</label>
+                <input type="text" id="projSpec1Val" placeholder="Örn: 18 kW" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="projSpec2Key">Özellik 2 Adı</label>
+                <input type="text" id="projSpec2Key" placeholder="Örn: Ağırlık" />
+              </div>
+              <div class="field">
+                <label for="projSpec2Val">Özellik 2 Değeri</label>
+                <input type="text" id="projSpec2Val" placeholder="Örn: 195 kg" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="projPartsInput">Makina Elemanları (virgülle ayırın)</label>
+              <input type="text" id="projPartsInput" placeholder="Dişli Çark, Bilyalı Rulman, Disk Fren" />
+            </div>
+
+            <div class="field">
+              <label for="projCoverInput">Kapak Görseli (isteğe bağlı — PNG/JPG/WEBP)</label>
+              <input type="file" id="projCoverInput" accept="image/*" class="file-native-input" />
+            </div>
+
+            <div class="field">
+              <label for="projFilesInput">Proje Dosyaları (PDF, DOCX, ZIP, STEP, STL, Görsel)</label>
+              <div class="file-drop-zone" id="fileDropZone">
+                <input type="file" id="projFilesInput" multiple />
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Dosyaları buraya sürükleyin veya seçmek için tıklayın</span>
+              </div>
+              <div class="selected-files-list" id="selectedFilesList"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Projeyi Yayınla</button>
+            <div class="form-feedback" id="adminProjectFeedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="admin-list-col">
+            <div class="admin-list-head">
+              <h4 class="admin-sub-title">Yayındaki Projeler (<span id="adminProjCount">0</span>)</h4>
+            </div>
+            <div class="admin-project-list" id="adminProjectList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 2: EKİP ÜYELERİ -->
+      <div class="admin-tab-pane" data-admin-pane="members">
+        <div class="admin-panel-grid">
+          <form id="adminMemberForm" class="admin-form" novalidate>
+            <div class="admin-form-head">
+              <h4 class="admin-sub-title" id="memberFormTitle">Yeni Ekip Üyesi Ekle</h4>
+              <button type="button" class="btn btn-outline btn-sm" id="memberCancelEditBtn" hidden>Vazgeç</button>
+            </div>
+            <input type="hidden" id="memberEditId" value="" />
+
+            <!-- Canlı Fotoğraf Yükleme & Önizleme -->
+            <div class="photo-upload-box" id="memberPhotoDrop">
+              <div class="photo-preview-circle" id="memberPhotoPreview">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              </div>
+              <div class="photo-upload-actions">
+                <strong>Üye Fotoğrafı</strong>
+                <span class="photo-hint">PNG, JPG veya WEBP sürükleyip bırakın ya da seçin.</span>
+                <div class="photo-btn-row">
+                  <label class="btn btn-outline btn-sm photo-pick-label" for="memberPhotoInput">Fotoğraf Seç</label>
+                  <input type="file" id="memberPhotoInput" accept="image/*" hidden />
+                  <button type="button" class="admin-del-btn" id="memberClearPhotoBtn" hidden>Fotoğrafı Kaldır</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="memberNameInput">Ad Soyad *</label>
+                <input type="text" id="memberNameInput" required placeholder="Örn: Zeynep Kaya" />
+              </div>
+              <div class="field">
+                <label for="memberRoleInput">Görev / Ünvan *</label>
+                <input type="text" id="memberRoleInput" required placeholder="Örn: Topluluk Başkanı / Takım Kaptanı" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="memberUnitInput">Birim *</label>
+                <input type="text" id="memberUnitInput" required placeholder="Örn: Güç Aktarma & Motor" />
+              </div>
+              <div class="field">
+                <label for="memberDeptInput">Bölüm / Sınıf</label>
+                <input type="text" id="memberDeptInput" placeholder="Örn: Otomotiv Müh. 3. Sınıf" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="memberContactInput">E-Posta veya LinkedIn (isteğe bağlı)</label>
+              <input type="text" id="memberContactInput" placeholder="ornek@firat.edu.tr" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="memberSubmitBtn">Üyeyi Ekibe Ekle</button>
+            <div class="form-feedback" id="adminMemberFeedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="admin-list-col">
+            <h4 class="admin-sub-title">Ekip Üyeleri (<span id="adminMemberCount">0</span>)</h4>
+            <div class="admin-project-list" id="adminMemberList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 3: TEKNİK BİRİMLER -->
+      <div class="admin-tab-pane" data-admin-pane="units">
+        <div class="admin-panel-grid">
+          <form id="adminUnitForm" class="admin-form" novalidate>
+            <h4 class="admin-sub-title">Yeni Teknik Birim Ekle</h4>
+            <div class="field">
+              <label for="unitTitleInput">Birim Adı *</label>
+              <input type="text" id="unitTitleInput" required placeholder="Örn: Kalite, Test & Üretim Birimi" />
+            </div>
+            <div class="field">
+              <label for="unitDescInput">Açıklama *</label>
+              <textarea id="unitDescInput" rows="3" required placeholder="Bu birimin sorumlulukları ve kullandığı araçlar..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Birimi Ekle</button>
+            <div class="form-feedback" id="adminUnitFeedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="admin-list-col">
+            <h4 class="admin-sub-title">Mevcut Birimler (<span id="adminUnitCount">0</span>)</h4>
+            <div class="admin-project-list" id="adminUnitList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 4: ETKİNLİKLER -->
+      <div class="admin-tab-pane" data-admin-pane="events">
+        <div class="admin-panel-grid">
+          <form id="adminEventForm" class="admin-form" novalidate>
+            <h4 class="admin-sub-title">Yeni Etkinlik Ekle</h4>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="eventDayInput">Gün *</label>
+                <input type="text" id="eventDayInput" maxlength="2" required placeholder="Örn: 16" />
+              </div>
+              <div class="field">
+                <label for="eventMonthInput">Ay (kısa) *</label>
+                <input type="text" id="eventMonthInput" maxlength="4" required placeholder="Örn: MAR" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="eventTagInput">Kategori / Etiket *</label>
+                <input type="text" id="eventTagInput" required placeholder="Örn: UYGULAMALI ATÖLYE" />
+              </div>
+              <div class="field">
+                <label for="eventToneInput">Tarih Kutusu Rengi</label>
+                <select id="eventToneInput">
+                  <option value="ice">Buz Mavisi</option>
+                  <option value="bordo">Fırat Bordo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="eventTitleInput">Etkinlik Başlığı *</label>
+              <input type="text" id="eventTitleInput" required placeholder="Örn: Diferansiyel Montaj & Ayar Atölyesi" />
+            </div>
+
+            <div class="field">
+              <label for="eventLocInput">Konum &amp; Saat *</label>
+              <input type="text" id="eventLocInput" required placeholder="Teknoloji Fakültesi Lab • 14:00" />
+            </div>
+
+            <div class="field">
+              <label for="eventPosterInput">Afiş Görseli (isteğe bağlı)</label>
+              <input type="file" id="eventPosterInput" accept="image/*" class="file-native-input" />
+            </div>
+
+            <div class="field">
+              <label for="eventFileInput">Ek Dosya / Program PDF (isteğe bağlı)</label>
+              <input type="file" id="eventFileInput" class="file-native-input" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Etkinliği Yayınla</button>
+            <div class="form-feedback" id="adminEventFeedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="admin-list-col">
+            <h4 class="admin-sub-title">Takvimdeki Etkinlikler (<span id="adminEventCount">0</span>)</h4>
+            <div class="admin-project-list" id="adminEventList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKME 5: SAYILAR & BAŞVURULAR -->
+      <div class="admin-tab-pane" data-admin-pane="meta">
+        <div class="admin-panel-grid">
+          <form id="adminStatsForm" class="admin-form" novalidate>
+            <h4 class="admin-sub-title">Ana Sayfa İstatistik Sayıları</h4>
+            <div class="form-row">
+              <div class="field">
+                <label for="statInVal0">Kart 1 Sayı</label>
+                <input type="number" id="statInVal0" min="0" />
+              </div>
+              <div class="field">
+                <label for="statInLabel0">Kart 1 Etiket</label>
+                <input type="text" id="statInLabel0" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="statInVal1">Kart 2 Sayı</label>
+                <input type="number" id="statInVal1" min="0" />
+              </div>
+              <div class="field">
+                <label for="statInLabel1">Kart 2 Etiket</label>
+                <input type="text" id="statInLabel1" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="statInVal2">Kart 3 Sayı</label>
+                <input type="number" id="statInVal2" min="0" />
+              </div>
+              <div class="field">
+                <label for="statInLabel2">Kart 3 Etiket</label>
+                <input type="text" id="statInLabel2" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="statInVal3">Kart 4 Sayı</label>
+                <input type="number" id="statInVal3" min="0" />
+              </div>
+              <div class="field">
+                <label for="statInLabel3">Kart 4 Etiket</label>
+                <input type="text" id="statInLabel3" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">İstatistikleri Güncelle</button>
+            <div class="form-feedback" id="adminStatsFeedback" role="status" aria-live="polite"></div>
+          </form>
+
+          <div class="admin-list-col">
+            <h4 class="admin-sub-title">Üyelik Başvuruları (<span id="adminAppCount">0</span>)</h4>
+            <div class="admin-project-list" id="adminAppList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="mechanics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
